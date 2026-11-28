@@ -94,6 +94,21 @@ param set-default RTL_TYPE 1
 
 # RC
 param set-default RC_SBUS_PRT_CFG 300
+param set-default RC_CHAN_CNT 18
+param set-default RC_MAP_ROLL 1
+param set-default RC_MAP_PITCH 2
+param set-default RC_MAP_THROTTLE 3
+param set-default RC_MAP_YAW 4
+param set-default RC_MAP_FLTMODE 5
+param set-default RC_MAP_KILL_SW 6
+param set-default RC_MAP_ARM_SW 7
+param set-default RC_MAP_RETURN_SW 10
+# Mode switch low Stabilized, middle Hold, high Takeoff.
+param set-default COM_FLTMODE1 8
+param set-default COM_FLTMODE4 4
+param set-default COM_FLTMODE6 10
+# Arming by the arm switch alone.
+param set-default MAN_ARM_GESTURE 0
 
 # FW
 # The airframe manual limits speed to 85 km/h above 3.2 kg.
@@ -139,8 +154,8 @@ param set-default FW_R_TC 0.3
 param set-default FW_LAUN_AC_T 0.1
 param set-default FW_LAUN_AC_THLD 15
 param set-default FW_LAUN_DETCN_ON 1
-# Motor start 1.1 s after the launch: the slingshot's line is under the aircraft until the pull has ended.
-param set-default FW_LAUN_MOT_DEL 1.1
+# Delay from the launch detection to the motor start.
+param set-default FW_LAUN_MOT_DEL 0.5
 # Takeoff pitch flies FW_TKO_AIRSPD alone: a weak motor costs climb rate before airspeed.
 param set-default FW_TKO_SPDWT 2
 # Takeoff pitch floor at FW_TKO_PMIN_REL above 5 m: a motor that stops in the climb pitches down for FW_TKO_AIRSPD.
@@ -153,8 +168,8 @@ param set-default FW_THR_IDLE 0.0
 # LAND
 # The landing configuration lowers the minimum airspeed to 0.82 of FW_AIRSPD_MIN, 11.5 m/s, under FW_LND_AIRSPD.
 param set-default FW_AIRSPD_FLP_SC 0.82
-# No abort on a terrain timeout: an aborted landing loiters until commanded.
-param set-default FW_LND_ABORT 1
+# No abort for missing range finder data: the landing continues on the landing point altitude.
+param set-default FW_LND_ABORT 0
 # Final at 1.22 times FW_AIRSPD_STALL.
 param set-default FW_LND_AIRSPD 11.6
 # A 4.5 deg final sinks about 0.9 m/s in calm air; a mission with a steeper approach is rejected.
@@ -173,10 +188,11 @@ param set-default FW_LND_THRTC_SC 0.2
 param set-default LNDFW_AIRSPD_MAX 8.0
 
 # AUX
-param set-default PWM_AUX_CENT1 1530
-param set-default PWM_AUX_CENT2 1510
+param set-default PWM_AUX_CENT1 1500
+param set-default PWM_AUX_CENT2 1500
 param set-default PWM_AUX_DIS1 1500
 param set-default PWM_AUX_DIS2 1500
+param set-default PWM_AUX_DIS3 1500
 # Disarmed sends the ESC's calibrated bottom, its brake command.
 param set-default PWM_AUX_DIS5 1000
 # Flight termination sends the disarmed value.
@@ -186,11 +202,11 @@ param set-default PWM_AUX_FUNC2 201
 param set-default PWM_AUX_FUNC5 101
 # Output 6 stays unassigned: the ESC's reverse brake is never commanded.
 param set-default PWM_AUX_FUNC6 0
-param set-default PWM_AUX_MAX1 2065
-param set-default PWM_AUX_MAX2 2150
+param set-default PWM_AUX_MAX1 1900
+param set-default PWM_AUX_MAX2 1900
 param set-default PWM_AUX_MAX5 2000
-param set-default PWM_AUX_MIN1 875
-param set-default PWM_AUX_MIN2 1020
+param set-default PWM_AUX_MIN1 1100
+param set-default PWM_AUX_MIN2 1100
 # Zero throttle sends the ESC's calibrated bottom: the brake stops the propeller.
 param set-default PWM_AUX_MIN5 1000
 param set-default PWM_AUX_REV 1
