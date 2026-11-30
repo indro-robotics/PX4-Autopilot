@@ -46,6 +46,8 @@ param set-default UAVCAN_RNG_MAX 30.0
 param set-default UAVCAN_RNG_MIN 0.08
 param set-default UAVCAN_SUB_DPRES 1
 param set-default UAVCAN_SUB_RNG 1
+# Barometer of the GPS unit, second to the FMU's.
+param set-default UAVCAN_SUB_BARO 1
 
 # EKF2
 # Range data counts again 0.2 s after a bad sample: the flare height comes from it.
@@ -68,7 +70,10 @@ param set-default COM_POS_LOW_EPH 10
 param set-default COM_PREARM_MODE 2
 param set-default COM_RC_IN_MODE 0
 param set-default COM_RC_LOSS_T 2.0
-param set-default GF_ACTION 3
+# Hold at a fence breach.
+param set-default GF_ACTION 2
+# No arming below half charge.
+param set-default COM_ARM_BAT_MIN 0.5
 param set-default GF_MAX_HOR_DIST 500
 param set-default GF_MAX_VER_DIST 60
 param set-default NAV_DLL_ACT 2
@@ -116,8 +121,8 @@ param set-default FW_AIRSPD_MAX 23.0
 param set-default FW_AIRSPD_MIN 14.0
 param set-default FW_AIRSPD_STALL 9.5
 param set-default FW_AIRSPD_TRIM 18.0
-# Level throttle at 18 m/s, estimated for the stock motor and the 14x8 folding propeller.
-param set-default FW_THR_TRIM 0.38
+# Level throttle at 18 m/s.
+param set-default FW_THR_TRIM 0.45
 param set-default FW_P_LIM_MAX 30.0
 # Stock wings at 3.78 kg, 18 % over the airframe limit: pull-ups held near 2 g.
 param set-default FW_P_RMAX_NEG 30.0

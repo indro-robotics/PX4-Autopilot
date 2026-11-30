@@ -45,8 +45,8 @@ param set-default SIM_GZ_SV_MINA2 -42.3
 param set-default SIM_GZ_EC_FUNC1 101
 param set-default SIM_GZ_EC_MAX1 1006
 param set-default SIM_GZ_EC_MIN1 0
-# The ESC's rotor speed is nonlinear in throttle: 0.38 turns the rotor at 483 rad/s.
-param set-default THR_MDL_FAC 0.4
+# Rotor speed near linear in throttle: level flight at 17.7 m/s takes throttle 0.46.
+param set-default THR_MDL_FAC 0.03
 # Stick thrust in Stabilized falls to zero at 27 m/s, 97 km/h: full stick in level flight holds about 25 m/s.
 param set-default FW_MAN_ASPD_MAX 27.0
 # The bridge reports a stopped rotor as an unarmed ESC, which disarms the launcher wait; the aircraft's PWM ESC reports nothing.
