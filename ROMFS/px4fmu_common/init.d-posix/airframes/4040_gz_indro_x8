@@ -52,6 +52,21 @@ param set-default FW_MAN_ASPD_MAX 27.0
 # The bridge reports a stopped rotor as an unarmed ESC, which disarms the launcher wait; the aircraft's PWM ESC reports nothing.
 param set-default FD_ESCS_EN 0
 
+# Battery power model from the first flight.
+param set-default SIM_BAT_PWR_EN 1
+# Idle rail power, watts.
+param set-default SIM_BAT_P_IDLE 28
+# Full throttle above idle, watts.
+param set-default SIM_BAT_P_K 719
+# Throttle exponent.
+param set-default SIM_BAT_P_N 2.75
+# Pack resistance, ohm.
+param set-default SIM_BAT_R 0.0753
+# Both packs, one monitor.
+param set-default BAT1_CAPACITY 9000
+# Full discharge.
+param set-default SIM_BAT_MIN_PCT 0
+
 # sim_fail motor: failure injection on, and the stopped motor leaves the allocation.
 param set-default SYS_FAILURE_EN 1
 param set-default CA_FAILURE_MODE 1

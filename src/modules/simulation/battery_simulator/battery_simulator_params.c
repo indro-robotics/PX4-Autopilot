@@ -69,3 +69,67 @@ PARAM_DEFINE_FLOAT(SIM_BAT_DRAIN, 60);
  * @group SITL
  */
 PARAM_DEFINE_FLOAT(SIM_BAT_MIN_PCT, 50.0f);
+
+/**
+ * Simulator Battery power model enabled
+ *
+ * Draws the pack current from the motor command: power is
+ * SIM_BAT_P_IDLE + SIM_BAT_P_K * throttle^SIM_BAT_P_N, the voltage sags
+ * by SIM_BAT_R times the current, and the state of charge follows the
+ * consumed charge over BAT1_CAPACITY. Disabled, the current reads -1.
+ *
+ * @boolean
+ * @group SITL
+ */
+PARAM_DEFINE_INT32(SIM_BAT_PWR_EN, 0);
+
+/**
+ * Simulator Battery power at zero throttle in watts
+ *
+ * @min 0
+ * @max 1000
+ * @decimal 1
+ * @increment 0.1
+ *
+ * @group SITL
+ */
+PARAM_DEFINE_FLOAT(SIM_BAT_P_IDLE, 0.0f);
+
+/**
+ * Simulator Battery power at full throttle above idle in watts
+ *
+ * @min 0
+ * @max 10000
+ * @decimal 1
+ * @increment 1
+ *
+ * @group SITL
+ */
+PARAM_DEFINE_FLOAT(SIM_BAT_P_K, 0.0f);
+
+/**
+ * Simulator Battery power exponent of throttle
+ *
+ * @min 0.1
+ * @max 5
+ * @decimal 2
+ * @increment 0.05
+ *
+ * @group SITL
+ */
+PARAM_DEFINE_FLOAT(SIM_BAT_P_N, 3.0f);
+
+/**
+ * Simulator Battery pack resistance
+ *
+ * Resistance of the whole pack, the slope of terminal voltage against current.
+ *
+ * @min 0
+ * @max 1
+ * @decimal 4
+ * @increment 0.0001
+ * @unit Ohm
+ *
+ * @group SITL
+ */
+PARAM_DEFINE_FLOAT(SIM_BAT_R, 0.0f);

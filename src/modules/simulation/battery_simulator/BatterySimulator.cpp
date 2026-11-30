@@ -80,11 +80,26 @@ void BatterySimulator::Run()
 		}
 	}
 
+	if (_actuator_motors_sub.updated()) {
+		actuator_motors_s actuator_motors;
+
+		if (_actuator_motors_sub.copy(&actuator_motors)) {
+			const float throttle = actuator_motors.control[0];
+			_throttle = PX4_ISFINITE(throttle) ? math::constrain(throttle, 0.f, 1.f) : 0.f;
+		}
+	}
+
 	const hrt_abstime now_us = hrt_absolute_time();
 
 	const float discharge_interval_us = _param_sim_bat_drain.get() * 1000 * 1000;
 
-	if (_armed) {
+	const bool power_model = (_param_sim_bat_pwr_en.get() == 1);
+	const float capacity_mah = _param_bat1_capacity.get();
+
+	if (power_model && capacity_mah > 0.f) {
+		_battery_percentage = 1.f - _discharged_mah / capacity_mah;
+
+	} else if (_armed) {
 		if (_last_integration_us != 0) {
 			_battery_percentage -= (now_us - _last_integration_us) / discharge_interval_us;
 		}
@@ -108,12 +123,42 @@ void BatterySimulator::Run()
 
 	vbatt *= _battery.cell_count();
 
+	if (power_model) {
+		ibatt = packCurrent(vbatt);
+		vbatt -= _param_sim_bat_r.get() * ibatt;
+
+		if (_last_power_us != 0) {
+			_discharged_mah += ibatt * 1e3f * ((now_us - _last_power_us) * 1e-6f / 3600.f);
+		}
+
+		_last_power_us = now_us;
+	}
+
 	_battery.setConnected(true);
 	_battery.updateVoltage(vbatt);
 	_battery.updateCurrent(ibatt);
 	_battery.updateAndPublishBatteryStatus(now_us);
 
 	perf_end(_loop_perf);
+}
+
+float BatterySimulator::packCurrent(float open_circuit_v)
+{
+	const float power_w = _param_sim_bat_p_idle.get() + _param_sim_bat_p_k.get() * powf(_throttle, _param_sim_bat_p_n.get());
+	const float resistance = math::max(_param_sim_bat_r.get(), 0.f);
+	const float discriminant = open_circuit_v * open_circuit_v - 4.f * resistance * power_w;
+
+	if (!PX4_ISFINITE(power_w) || power_w <= 0.f) {
+		return 0.f;
+	}
+
+	// Past the pack's maximum power Voc^2 / (4 R) the current holds at the maximum power point.
+	if (discriminant <= 0.f) {
+		return (resistance > FLT_EPSILON) ? open_circuit_v / (2.f * resistance) : 0.f;
+	}
+
+	// Smaller root of R I^2 - Voc I + P = 0, in the form that stays finite at R = 0.
+	return 2.f * power_w / (open_circuit_v + sqrtf(discriminant));
 }
 
 void BatterySimulator::updateCommands()

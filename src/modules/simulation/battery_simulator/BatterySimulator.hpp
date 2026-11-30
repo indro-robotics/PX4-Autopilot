@@ -42,6 +42,7 @@
 #include <uORB/Publication.hpp>
 #include <uORB/Subscription.hpp>
 #include <uORB/SubscriptionInterval.hpp>
+#include <uORB/topics/actuator_motors.h>
 #include <uORB/topics/battery_status.h>
 #include <uORB/topics/parameter_update.h>
 #include <uORB/topics/vehicle_status.h>
@@ -70,12 +71,14 @@ public:
 private:
 	void Run() override;
 	void updateCommands();
+	float packCurrent(float open_circuit_v);
 
 	static constexpr uint32_t BATTERY_SIMLATOR_SAMPLE_FREQUENCY_HZ = 100; // Hz
 	static constexpr uint32_t BATTERY_SIMLATOR_SAMPLE_INTERVAL_US = 1_s / BATTERY_SIMLATOR_SAMPLE_FREQUENCY_HZ;
 
 	uORB::SubscriptionInterval _parameter_update_sub{ORB_ID(parameter_update), 1_s};
 	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
+	uORB::Subscription _actuator_motors_sub{ORB_ID(actuator_motors)};
 
 	uORB::Subscription _vehicle_command_sub{ORB_ID(vehicle_command)};
 	uORB::Publication<vehicle_command_ack_s> _command_ack_pub{ORB_ID(vehicle_command_ack)};
@@ -84,6 +87,9 @@ private:
 
 	uint64_t _last_integration_us{0};
 	float _battery_percentage{1.f};
+	float _throttle{0.f};
+	float _discharged_mah{0.f};
+	uint64_t _last_power_us{0};
 	bool _armed{false};
 
 	bool _force_empty_battery{false};
@@ -92,6 +98,12 @@ private:
 
 	DEFINE_PARAMETERS(
 		(ParamFloat<px4::params::SIM_BAT_DRAIN>) _param_sim_bat_drain, ///< battery drain interval
-		(ParamFloat<px4::params::SIM_BAT_MIN_PCT>) _param_bat_min_pct //< minimum battery percentage
+		(ParamFloat<px4::params::SIM_BAT_MIN_PCT>) _param_bat_min_pct, //< minimum battery percentage
+		(ParamInt<px4::params::SIM_BAT_PWR_EN>) _param_sim_bat_pwr_en, ///< power model enable
+		(ParamFloat<px4::params::SIM_BAT_P_IDLE>) _param_sim_bat_p_idle, ///< power at zero throttle
+		(ParamFloat<px4::params::SIM_BAT_P_K>) _param_sim_bat_p_k, ///< power gain
+		(ParamFloat<px4::params::SIM_BAT_P_N>) _param_sim_bat_p_n, ///< throttle exponent
+		(ParamFloat<px4::params::SIM_BAT_R>) _param_sim_bat_r, ///< pack resistance
+		(ParamFloat<px4::params::BAT1_CAPACITY>) _param_bat1_capacity ///< pack capacity
 	)
 };
