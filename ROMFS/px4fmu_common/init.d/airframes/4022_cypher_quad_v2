@@ -88,6 +88,8 @@ param set-default COM_FLTMODE4 2
 param set-default COM_FLTMODE6 2
 param set-default COM_DISARM_LAND 1.0
 param set-default COM_LOW_BAT_ACT 2
+# A power monitor I2C dropout shorter than this raises no critical battery.
+param set-default COM_BAT_DISC_T 2.0
 param set-default COM_OBL_RC_ACT 4
 param set-default COM_OF_LOSS_T 5.0
 param set-default COM_RC_IN_MODE 0
@@ -139,3 +141,6 @@ param set-default BAT2_R_INTERNAL 0.0035
 param set-default BAT2_SOURCE 0
 param set-default BAT2_V_CHARGED 4.2
 param set-default BAT2_V_EMPTY 2.7
+
+# PAYLOAD
+param set-default PD_GRIPPER_TYPE -1
