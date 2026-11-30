@@ -2575,6 +2575,13 @@ void EKF2::UpdateRangeSample(ekf2_timestamps_s &ekf2_timestamps)
 	if (_distance_sensor_selected >= 0 && _distance_sensor_subs[_distance_sensor_selected].update(&distance_sensor)) {
 		// EKF range sample
 		if (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING) {
+			// a frozen reading otherwise holds the height above ground
+			if (_param_ekf2_rng_frz_en.get()
+			    && !_range_stuck[_distance_sensor_selected].live(distance_sensor.current_distance, -_ekf.getPosition()(2),
+					    distance_sensor.timestamp)) {
+				distance_sensor.signal_quality = 0;
+			}
+
 			estimator::sensor::rangeSample range_sample {
 				.time_us = distance_sensor.timestamp,
 				.rng = distance_sensor.current_distance,
