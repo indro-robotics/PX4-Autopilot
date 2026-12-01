@@ -117,7 +117,7 @@ param set-default MPC_Z_V_AUTO_DN 1
 param set-default MPC_Z_V_AUTO_UP 2
 
 # AUX
-# Placeholder ESC range: set from the ESC calibration on the aircraft.
+# ESCs at 400 Hz, range for ESCs calibrated at 1000 to 2000 us.
 param set-default PWM_AUX_DIS1 1000
 param set-default PWM_AUX_DIS2 1000
 param set-default PWM_AUX_DIS3 1000
