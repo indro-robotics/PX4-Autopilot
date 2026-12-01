@@ -101,6 +101,11 @@ void VehicleOpticalFlow::ParametersUpdate(bool force)
 
 		if (radar_param != PARAM_INVALID) {
 			param_get(radar_param, &radar_used);
+
+		} else if (force) {
+#if defined(CONFIG_MODULES_EKF2)
+			PX4_WARN("EKF2_RNG_RADAR not found, radar range finders used");
+#endif
 		}
 
 		_radar_excluded = (radar_used == 0);
