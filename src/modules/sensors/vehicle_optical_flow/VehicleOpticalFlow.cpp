@@ -60,6 +60,8 @@ VehicleOpticalFlow::~VehicleOpticalFlow()
 
 bool VehicleOpticalFlow::Start()
 {
+	ParametersUpdate(true);
+
 	_sensor_flow_sub.registerCallback();
 
 	_sensor_gyro_sub.registerCallback();
@@ -81,10 +83,10 @@ void VehicleOpticalFlow::Stop()
 	_sensor_selection_sub.unregisterCallback();
 }
 
-void VehicleOpticalFlow::ParametersUpdate()
+void VehicleOpticalFlow::ParametersUpdate(bool force)
 {
 	// Check if parameters have changed
-	if (_params_sub.updated()) {
+	if (_params_sub.updated() || force) {
 		// clear update
 		parameter_update_s param_update;
 		_params_sub.copy(&param_update);
@@ -92,7 +94,23 @@ void VehicleOpticalFlow::ParametersUpdate()
 		updateParams();
 
 		_flow_rotation = get_rot_matrix((enum Rotation)_param_sens_flow_rot.get());
+
+		// estimator parameter, absent from a build without EKF2
+		int32_t radar_used = 1;
+		const param_t radar_param = param_find("EKF2_RNG_RADAR");
+
+		if (radar_param != PARAM_INVALID) {
+			param_get(radar_param, &radar_used);
+		}
+
+		_radar_excluded = (radar_used == 0);
 	}
+}
+
+bool VehicleOpticalFlow::DistanceSensorUsable(const distance_sensor_s &distance_sensor) const
+{
+	return (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING)
+	       && !(_radar_excluded && (distance_sensor.type == distance_sensor_s::MAV_DISTANCE_SENSOR_RADAR));
 }
 
 void VehicleOpticalFlow::Run()
@@ -360,7 +378,7 @@ void VehicleOpticalFlow::UpdateDistanceSensor()
 			if (_distance_sensor_subs[i].update(&distance_sensor)) {
 				// only use the first instace which has the correct orientation
 				if ((hrt_elapsed_time(&distance_sensor.timestamp) < 100_ms)
-				    && (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING)) {
+				    && DistanceSensorUsable(distance_sensor)) {
 
 					int ndist = orb_group_count(ORB_ID(distance_sensor));
 
@@ -378,7 +396,7 @@ void VehicleOpticalFlow::UpdateDistanceSensor()
 
 	if (_distance_sensor_selected >= 0 && _distance_sensor_subs[_distance_sensor_selected].update(&distance_sensor)) {
 		// range sample
-		if (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING) {
+		if (DistanceSensorUsable(distance_sensor)) {
 
 			if ((distance_sensor.current_distance >= distance_sensor.min_distance)
 			    && (distance_sensor.current_distance <= distance_sensor.max_distance)) {

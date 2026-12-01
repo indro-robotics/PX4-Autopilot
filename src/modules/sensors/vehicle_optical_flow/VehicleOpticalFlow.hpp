@@ -75,7 +75,9 @@ public:
 
 protected:
 	void UpdateDistanceSensor();
+	bool DistanceSensorUsable(const distance_sensor_s &distance_sensor) const;
 	int _distance_sensor_selected{-1}; // because we can have several distance sensor instances with different orientations
+	bool _radar_excluded{false};
 
 private:
 	void ClearAccumulatedData();
@@ -83,7 +85,7 @@ private:
 
 	void Run() override;
 
-	void ParametersUpdate();
+	void ParametersUpdate(bool force = false);
 	void SensorCorrectionsUpdate(bool force = false);
 
 	static constexpr int MAX_SENSOR_COUNT = 3;
