@@ -102,6 +102,14 @@ parameters:
           in range leaves it out.
       type: boolean
       default: 0
+    EKF2_RNG_RADAR:
+      description:
+        short: Radar range finder aiding
+        long: If disabled, a range finder that reports itself as a radar is left out
+          of the height estimate and of the optical flow distance; it is still published
+          and logged.
+      type: boolean
+      default: 1
     EKF2_RNG_K_GATE:
       description:
         short: Gate size used for range finder kinematic consistency check

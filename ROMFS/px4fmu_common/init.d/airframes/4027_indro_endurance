@@ -1,0 +1,144 @@
+#!/bin/sh
+#
+# @name InDro Endurance
+#
+# @type Quadrotor x
+# @class Copter
+#
+# @maintainer Calvin Rubens <calvin.rubens@indrorobotics.com>
+#
+
+. ${R}etc/init.d/rc.mc_defaults
+
+# GEOMETRY
+# Quad X, PX4 numbering, motors 0.6 m from the centre.
+param set-default CA_ROTOR_COUNT 4
+param set-default CA_ROTOR0_PX 0.42
+param set-default CA_ROTOR0_PY 0.42
+param set-default CA_ROTOR1_PX -0.42
+param set-default CA_ROTOR1_PY -0.42
+param set-default CA_ROTOR2_PX 0.42
+param set-default CA_ROTOR2_PY -0.42
+param set-default CA_ROTOR2_KM -0.05
+param set-default CA_ROTOR3_PX -0.42
+param set-default CA_ROTOR3_PY 0.42
+param set-default CA_ROTOR3_KM -0.05
+
+# COMMS
+# No Ethernet MAVLink: the ground station reaches the vehicle over TELEM1 and through mavlink-router on the companion.
+param set-default MAV_2_CONFIG 0
+param set-default MAV_0_FLOW_CTRL 0
+param set-default MAV_0_RATE 0
+param set-default SER_TEL1_BAUD 115200
+param set-default SER_TEL2_BAUD 3000000
+param set-default UXRCE_DDS_CFG 102
+param set-default UXRCE_DDS_DOM_ID 0
+param set-default UXRCE_DDS_PTCFG 1
+# The system clock follows the UTC time of the DDS agent.
+param set-default UXRCE_DDS_SYNCC 1
+
+# SENSORS
+param set-default SENS_BOARD_ROT 14
+param set-default SYS_HAS_NUM_DIST 1
+
+# UAVCAN
+param set-default UAVCAN_ENABLE 2
+param set-default UAVCAN_RNG_MAX 50.0
+param set-default UAVCAN_RNG_MIN 0.08
+param set-default UAVCAN_SUB_FLOW 1
+param set-default UAVCAN_SUB_RNG 1
+# Barometer of the GPS unit, second to the FMU's.
+param set-default UAVCAN_SUB_BARO 1
+
+# OF
+param set-default SENS_FLOW_MAXHGT 25.0
+param set-default SENS_FLOW_MAXR 7.4
+param set-default SENS_FLOW_MINHGT 0.08
+
+# EKF2
+param set-default EKF2_OF_CTRL 1
+param set-default EKF2_RNG_CTRL 1
+param set-default EKF2_RNG_QLTY_T 0.2
+# Radar altimeter readings stay out of the height estimate: the optical flow sensor's range finder alone feeds it.
+param set-default EKF2_RNG_RADAR 0
+
+# COM
+param set-default COM_ARM_SDCARD 2
+param set-default COM_RC_IN_MODE 0
+param set-default COM_RC_LOSS_T 2.0
+param set-default GF_ACTION 2
+param set-default GF_MAX_HOR_DIST 500
+param set-default GF_MAX_VER_DIST 60
+param set-default NAV_RCL_ACT 2
+
+# RC
+param set-default RC_SBUS_PRT_CFG 300
+param set-default RC_CHAN_CNT 18
+param set-default RC_MAP_ROLL 1
+param set-default RC_MAP_PITCH 2
+param set-default RC_MAP_THROTTLE 3
+param set-default RC_MAP_YAW 4
+param set-default RC_MAP_FLTMODE 5
+param set-default RC_MAP_KILL_SW 6
+param set-default RC_MAP_ARM_SW 7
+param set-default RC_MAP_RETURN_SW 10
+# Mode switch low Stabilized, middle Altitude, high Position.
+param set-default COM_FLTMODE1 8
+param set-default COM_FLTMODE4 1
+param set-default COM_FLTMODE6 2
+# Arming by the arm switch alone.
+param set-default MAN_ARM_GESTURE 0
+
+# RATE CONTROL
+# Placeholder gains, gyro filter and limits for a large, slow airframe: tune on the aircraft.
+param set-default IMU_GYRO_CUTOFF 30
+param set-default MC_PITCHRATE_D 0.002
+param set-default MC_PITCHRATE_I 0.1
+param set-default MC_PITCHRATE_MAX 120
+param set-default MC_PITCHRATE_P 0.1
+param set-default MC_ROLLRATE_D 0.002
+param set-default MC_ROLLRATE_I 0.1
+param set-default MC_ROLLRATE_MAX 120
+param set-default MC_ROLLRATE_P 0.1
+param set-default MC_YAWRATE_MAX 60
+param set-default MC_YAWRATE_P 0.15
+
+# MPC
+# Placeholder limits: slow manual flight until the aircraft is tuned.
+param set-default MPC_MAN_TILT_MAX 25
+param set-default MPC_MAN_Y_MAX 60
+param set-default MPC_THR_HOVER 0.5
+param set-default MPC_TILTMAX_AIR 30
+param set-default MPC_VEL_MANUAL 5
+param set-default MPC_XY_VEL_MAX 8
+param set-default MPC_Z_VEL_MAX_DN 1
+param set-default MPC_Z_VEL_MAX_UP 2
+
+# AUX
+# Placeholder ESC range: set from the ESC calibration on the aircraft.
+param set-default PWM_AUX_DIS1 1000
+param set-default PWM_AUX_DIS2 1000
+param set-default PWM_AUX_DIS3 1000
+param set-default PWM_AUX_DIS4 1000
+param set-default PWM_AUX_FUNC1 101
+param set-default PWM_AUX_FUNC2 102
+param set-default PWM_AUX_FUNC3 103
+param set-default PWM_AUX_FUNC4 104
+param set-default PWM_AUX_MAX1 1900
+param set-default PWM_AUX_MAX2 1900
+param set-default PWM_AUX_MAX3 1900
+param set-default PWM_AUX_MAX4 1900
+param set-default PWM_AUX_MIN1 1100
+param set-default PWM_AUX_MIN2 1100
+param set-default PWM_AUX_MIN3 1100
+param set-default PWM_AUX_MIN4 1100
+param set-default PWM_AUX_TIM0 400
+
+# POWER
+# No battery monitor: arming needs no battery estimate and no battery failsafe acts.
+
+# LOGGING
+param set-default SDLOG_DIRS_MAX 30
+
+# PAYLOAD
+param set-default PD_GRIPPER_TYPE -1

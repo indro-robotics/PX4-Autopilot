@@ -2566,7 +2566,8 @@ void EKF2::UpdateRangeSample(ekf2_timestamps_s &ekf2_timestamps)
 
 		if (_distance_sensor_subs[i].copy(&distance_sensor)
 		    && (distance_sensor.timestamp > timestamp_stale)
-		    && (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING)) {
+		    && (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING)
+		    && (_param_ekf2_rng_radar.get() || (distance_sensor.type != distance_sensor_s::MAV_DISTANCE_SENSOR_RADAR))) {
 
 			// a frozen reading averaged with a live one holds the height above ground through the flare
 			if (_param_ekf2_rng_frz_en.get()

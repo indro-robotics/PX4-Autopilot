@@ -70,6 +70,7 @@ if(CONFIG_MODULES_MC_RATE_CONTROL)
 		4024_arid_quad_v1
 		4025_arid_quad_v1_1
 		4026_arid_quad_v1_2
+		4027_indro_endurance
 		4041_beta75x
 		4050_generic_250
 		4052_holybro_qav250
