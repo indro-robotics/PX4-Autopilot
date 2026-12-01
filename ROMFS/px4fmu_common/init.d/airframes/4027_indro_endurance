@@ -137,20 +137,20 @@ param set-default PWM_AUX_MIN4 1100
 param set-default PWM_AUX_TIM0 400
 
 # POWER
-# Power board on the carrier ADIO port: voltage on channel 13, Hall current on channel 12.
+# Power board on the carrier ADIO port: voltage on channel 12, Hall current on channel 13.
 param set-default SENS_EN_INA226 0
 param set-default BAT1_SOURCE 0
-param set-default BAT1_V_CHANNEL 13
-param set-default BAT1_I_CHANNEL 12
+param set-default BAT1_V_CHANNEL 12
+param set-default BAT1_I_CHANNEL 13
 param set-default BAT1_N_CELLS 12
 param set-default BAT1_CAPACITY 39600
 # Full cell; the over-voltage fault trips 5 % above the full pack.
 param set-default BAT1_V_CHARGED 4.2
-# Placeholder: -1 reads the battery as disconnected. Set to battery volts over channel 13 volts.
-param set-default BAT1_V_DIV -1
-# Hall sensor 20 mV/A, 0.5 V at 0 A, halved by the 6.6 V input.
-param set-default BAT1_A_PER_V 100
-param set-default BAT_V_OFFS_CURR 0.25
+# Battery volts per volt on channel 12; the 6.6 V input halves the board's 20.875.
+param set-default BAT1_V_DIV 41.75
+# Hall signal on channel 13: 0.1637 V at 0 A, 6.548 mV/A.
+param set-default BAT1_A_PER_V 152.7
+param set-default BAT_V_OFFS_CURR 0.1637
 param set-default COM_LOW_BAT_ACT 0
 
 # LOGGING
