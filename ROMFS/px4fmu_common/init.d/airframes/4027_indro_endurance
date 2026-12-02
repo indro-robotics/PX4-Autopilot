@@ -65,15 +65,17 @@ param set-default EKF2_RNG_RADAR 0
 param set-default EKF2_IMU_POS_X 0.0425
 param set-default EKF2_IMU_POS_Y 0.0001
 param set-default EKF2_IMU_POS_Z -0.0290
-param set-default EKF2_GPS_POS_X 0.1862
-param set-default EKF2_GPS_POS_Y 0.0096
-param set-default EKF2_GPS_POS_Z -0.0625
+param set-default EKF2_GPS_POS_X 0.1283
+param set-default EKF2_GPS_POS_Y 0.0000
+param set-default EKF2_GPS_POS_Z -0.1389
 param set-default EKF2_OF_POS_X -0.2292
 param set-default EKF2_OF_POS_Y 0.0099
 param set-default EKF2_OF_POS_Z 0.1290
 param set-default EKF2_RNG_POS_X -0.2250
 param set-default EKF2_RNG_POS_Y -0.0115
 param set-default EKF2_RNG_POS_Z 0.1239
+# IMU height above the ground at rest.
+param set-default EKF2_MIN_RNG 0.466
 
 # COM
 param set-default COM_ARM_SDCARD 2
