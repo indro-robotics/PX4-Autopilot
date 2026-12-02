@@ -47,7 +47,7 @@ param set-default UAVCAN_RNG_MAX 50.0
 param set-default UAVCAN_RNG_MIN 0.08
 param set-default UAVCAN_SUB_FLOW 1
 param set-default UAVCAN_SUB_RNG 1
-# Barometer of the GPS unit, second to the FMU's.
+# Barometer of the GPS unit.
 param set-default UAVCAN_SUB_BARO 1
 
 # OF
@@ -61,6 +61,19 @@ param set-default EKF2_RNG_CTRL 1
 param set-default EKF2_RNG_QLTY_T 0.2
 # Radar altimeter readings stay out of the height estimate: the optical flow sensor's range finder alone feeds it.
 param set-default EKF2_RNG_RADAR 0
+# Sensor positions, m, FRD from the propeller centre at the mount plane.
+param set-default EKF2_IMU_POS_X 0.0425
+param set-default EKF2_IMU_POS_Y 0.0001
+param set-default EKF2_IMU_POS_Z -0.0290
+param set-default EKF2_GPS_POS_X 0.1862
+param set-default EKF2_GPS_POS_Y 0.0096
+param set-default EKF2_GPS_POS_Z -0.0625
+param set-default EKF2_OF_POS_X -0.2292
+param set-default EKF2_OF_POS_Y 0.0099
+param set-default EKF2_OF_POS_Z 0.1290
+param set-default EKF2_RNG_POS_X -0.2250
+param set-default EKF2_RNG_POS_Y -0.0115
+param set-default EKF2_RNG_POS_Z 0.1239
 
 # COM
 param set-default COM_ARM_SDCARD 2
