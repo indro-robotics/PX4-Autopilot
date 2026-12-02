@@ -145,7 +145,7 @@ param set-default BAT1_I_CHANNEL 13
 param set-default BAT1_N_CELLS 12
 param set-default BAT1_CAPACITY 48600
 # Full cell; the over-voltage fault trips 5 % above the full pack.
-param set-default BAT1_V_CHARGED 4.2
+param set-default BAT1_V_CHARGED 4.25
 # Battery volts per volt on channel 12; the 6.6 V input halves the board's 20.875.
 param set-default BAT1_V_DIV 41.75
 # Hall signal on channel 13: 0.1637 V at 0 A, 6.548 mV/A.
