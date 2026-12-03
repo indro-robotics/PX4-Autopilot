@@ -223,12 +223,12 @@ param set-default BAT_AVRG_CURRENT 5
 param set-default BAT_CRIT_THR 0.20
 param set-default BAT_EMERGEN_THR 0.10
 param set-default BAT_LOW_THR 0.30
-# 6S Li-ion packs, 4500 mAh each.
-param set-default BAT1_CAPACITY 4500
+# 6S Li-ion packs, 4500 mAh each, capacity at 90 %.
+param set-default BAT1_CAPACITY 4050
 param set-default BAT1_N_CELLS 6
 param set-default BAT1_V_CHARGED 4.2
 param set-default BAT1_V_EMPTY 3.0
-param set-default BAT2_CAPACITY 4500
+param set-default BAT2_CAPACITY 4050
 param set-default BAT2_N_CELLS 6
 param set-default BAT2_V_CHARGED 4.2
 param set-default BAT2_V_EMPTY 3.0
