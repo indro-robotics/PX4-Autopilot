@@ -19,10 +19,8 @@ param set-default CA_ROTOR1_PX -0.42
 param set-default CA_ROTOR1_PY -0.42
 param set-default CA_ROTOR2_PX 0.42
 param set-default CA_ROTOR2_PY -0.42
-param set-default CA_ROTOR2_KM -0.05
 param set-default CA_ROTOR3_PX -0.42
 param set-default CA_ROTOR3_PY 0.42
-param set-default CA_ROTOR3_KM -0.05
 
 # COMMS
 # No Ethernet MAVLink: the ground station reaches the vehicle over TELEM1 and through mavlink-router on the companion.
@@ -62,7 +60,6 @@ param set-default SENS_FLOW_ROT 4
 # EKF2
 param set-default EKF2_OF_CTRL 1
 param set-default EKF2_RNG_CTRL 1
-param set-default EKF2_RNG_QLTY_T 0.2
 # Radar altimeter readings stay out of the height estimate: the optical flow sensor's range finder alone feeds it.
 param set-default EKF2_RNG_RADAR 0
 # Sensor positions, m, FRD from the propeller centre at the mount plane.
@@ -86,9 +83,6 @@ param set-default COM_ARM_SDCARD 2
 param set-default COM_RC_IN_MODE 0
 param set-default COM_RC_LOSS_T 2.0
 param set-default COM_SPOOLUP_TIME 2.0
-param set-default GF_ACTION 2
-param set-default GF_MAX_HOR_DIST 500
-param set-default GF_MAX_VER_DIST 60
 param set-default NAV_DLL_ACT 2
 param set-default NAV_RCL_ACT 2
 
@@ -146,32 +140,8 @@ param set-default COM_FLTMODE6 1
 param set-default MAN_ARM_GESTURE 0
 
 # RATE CONTROL
-# Placeholder gains, gyro filter and limits for a large, slow airframe: tune on the aircraft.
 param set-default IMU_GYRO_CUTOFF 30
-param set-default MC_PITCHRATE_D 0.002
-param set-default MC_PITCHRATE_I 0.1
-param set-default MC_PITCHRATE_MAX 120
-param set-default MC_PITCHRATE_P 0.1
-param set-default MC_ROLLRATE_D 0.002
-param set-default MC_ROLLRATE_I 0.1
-param set-default MC_ROLLRATE_MAX 120
-param set-default MC_ROLLRATE_P 0.1
-param set-default MC_YAWRATE_MAX 60
-param set-default MC_YAWRATE_P 0.15
 param set-default MC_AT_EN 1
-
-# MPC
-# Placeholder limits: slow manual flight until the aircraft is tuned.
-param set-default MPC_MAN_TILT_MAX 25
-param set-default MPC_MAN_Y_MAX 60
-param set-default MPC_THR_HOVER 0.5
-param set-default MPC_TILTMAX_AIR 30
-param set-default MPC_VEL_MANUAL 5
-param set-default MPC_XY_VEL_MAX 8
-param set-default MPC_Z_VEL_MAX_DN 1
-param set-default MPC_Z_VEL_MAX_UP 2
-param set-default MPC_Z_V_AUTO_DN 1
-param set-default MPC_Z_V_AUTO_UP 2
 
 # AUX
 # ESCs at 400 Hz, range for ESCs calibrated at 1000 to 2000 us.
@@ -179,14 +149,10 @@ param set-default PWM_AUX_DIS1 1000
 param set-default PWM_AUX_DIS2 1000
 param set-default PWM_AUX_DIS3 1000
 param set-default PWM_AUX_DIS4 1000
-param set-default PWM_AUX_FUNC1 103
-param set-default PWM_AUX_FUNC2 102
-param set-default PWM_AUX_FUNC3 101
-param set-default PWM_AUX_FUNC4 104
-param set-default PWM_AUX_MAX1 1900
-param set-default PWM_AUX_MAX2 1900
-param set-default PWM_AUX_MAX3 1900
-param set-default PWM_AUX_MAX4 1900
+param set-default PWM_AUX_MAX1 2000
+param set-default PWM_AUX_MAX2 2000
+param set-default PWM_AUX_MAX3 2000
+param set-default PWM_AUX_MAX4 2000
 param set-default PWM_AUX_MIN1 1100
 param set-default PWM_AUX_MIN2 1100
 param set-default PWM_AUX_MIN3 1100
@@ -200,7 +166,7 @@ param set-default BAT1_SOURCE 0
 param set-default BAT1_V_CHANNEL 12
 param set-default BAT1_I_CHANNEL 13
 param set-default BAT1_N_CELLS 12
-param set-default BAT1_CAPACITY 48600
+param set-default BAT1_CAPACITY 51300
 # Full cell; the over-voltage fault trips 5 % above the full pack.
 param set-default BAT1_V_CHARGED 4.25
 # Battery volts per volt on channel 12, measured from 40 V to 51 V.
@@ -216,9 +182,6 @@ param set-default BAT_EMERGEN_THR 0.05
 param set-default COM_LOW_BAT_ACT 3
 # Stick nudging in Land, Descend and the Return landing.
 param set-default MPC_LAND_RC_HELP 1
-
-# LOGGING
-param set-default SDLOG_DIRS_MAX 30
 
 # PAYLOAD
 param set-default PD_GRIPPER_TYPE -1
