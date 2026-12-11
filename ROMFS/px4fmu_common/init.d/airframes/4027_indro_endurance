@@ -140,7 +140,20 @@ param set-default COM_FLTMODE6 1
 param set-default MAN_ARM_GESTURE 0
 
 # RATE CONTROL
+# Rate and attitude gains from the autotune on the aircraft.
 param set-default IMU_GYRO_CUTOFF 30
+param set-default MC_PITCHRATE_D 0.000508967845
+param set-default MC_PITCHRATE_I 0.191956043
+param set-default MC_PITCHRATE_P 0.150048375
+param set-default MC_PITCH_P 6.36414528
+param set-default MC_ROLLRATE_D 0.0000026242385
+param set-default MC_ROLLRATE_I 0.171439931
+param set-default MC_ROLLRATE_P 0.137999803
+param set-default MC_ROLL_P 6.5
+param set-default MC_YAWRATE_D 0.00289004901
+param set-default MC_YAWRATE_I 0.185359493
+param set-default MC_YAWRATE_P 0.142502144
+param set-default MC_YAW_P 6.5
 param set-default MC_AT_EN 1
 
 # AUX
@@ -149,10 +162,10 @@ param set-default PWM_AUX_DIS1 1000
 param set-default PWM_AUX_DIS2 1000
 param set-default PWM_AUX_DIS3 1000
 param set-default PWM_AUX_DIS4 1000
-param set-default PWM_AUX_MAX1 2000
-param set-default PWM_AUX_MAX2 2000
-param set-default PWM_AUX_MAX3 2000
-param set-default PWM_AUX_MAX4 2000
+param set-default PWM_AUX_MAX1 1900
+param set-default PWM_AUX_MAX2 1900
+param set-default PWM_AUX_MAX3 1900
+param set-default PWM_AUX_MAX4 1900
 param set-default PWM_AUX_MIN1 1100
 param set-default PWM_AUX_MIN2 1100
 param set-default PWM_AUX_MIN3 1100
