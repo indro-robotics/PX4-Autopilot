@@ -105,11 +105,19 @@ def process_message_type(msg_type):
 merged_em_globals['namespace'] = namespace
 
 pubs_not_empty = msg_map['publications'] is not None
+publications = []
 if pubs_not_empty:
     for p in msg_map['publications']:
         process_message_type(p)
+        # instances: N publishes uORB instances 0 to N-1, instance n > 0 on <topic>_<n>
+        for instance in range(p.get('instances', 1)):
+            pub = dict(p)
+            pub['instance'] = instance
+            if instance > 0:
+                pub['topic'] = f"{p['topic']}_{instance}"
+            publications.append(pub)
 
-merged_em_globals['publications'] = msg_map['publications'] if pubs_not_empty else []
+merged_em_globals['publications'] = publications
 
 subs_not_empty = msg_map['subscriptions'] is not None
 if subs_not_empty:

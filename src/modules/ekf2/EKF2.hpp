@@ -116,6 +116,8 @@
 #endif // CONFIG_EKF2_OPTICAL_FLOW
 
 #if defined(CONFIG_EKF2_RANGE_FINDER)
+# include <lib/drivers/device/Device.hpp>
+# include <lib/range_select/RankedChoice.hpp>
 # include <lib/range_select/StuckCheck.hpp>
 # include <uORB/topics/distance_sensor.h>
 #endif // CONFIG_EKF2_RANGE_FINDER
@@ -406,6 +408,8 @@ private:
 	uORB::SubscriptionMultiArray<distance_sensor_s> _distance_sensor_subs{ORB_ID::distance_sensor};
 	hrt_abstime _last_range_sensor_update{0};
 	range_select::StuckCheck _range_stuck[decltype(_distance_sensor_subs)::size()] {};
+	range_select::RankedChoice<decltype(_distance_sensor_subs)::size()> _range_choice{};
+	hrt_abstime _range_sample_fed{0};
 #endif // CONFIG_EKF2_RANGE_FINDER
 
 	bool _callback_registered{false};
@@ -625,6 +629,9 @@ private:
 		(ParamExtFloat<px4::params::EKF2_RNG_QLTY_T>) _param_ekf2_rng_qlty_t,
 		(ParamBool<px4::params::EKF2_RNG_FRZ_EN>) _param_ekf2_rng_frz_en,
 		(ParamBool<px4::params::EKF2_RNG_RADAR>) _param_ekf2_rng_radar,
+		(ParamInt<px4::params::EKF2_RNG_ID1>) _param_ekf2_rng_id1,
+		(ParamInt<px4::params::EKF2_RNG_ID2>) _param_ekf2_rng_id2,
+		(ParamInt<px4::params::EKF2_RNG_ID3>) _param_ekf2_rng_id3,
 		(ParamExtFloat<px4::params::EKF2_RNG_K_GATE>) _param_ekf2_rng_k_gate,
 		(ParamExtFloat<px4::params::EKF2_RNG_FOG>) _param_ekf2_rng_fog,
 		(ParamExtFloat<px4::params::EKF2_RNG_POS_X>) _param_ekf2_rng_pos_x,

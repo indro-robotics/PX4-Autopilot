@@ -60,8 +60,9 @@ param set-default SENS_FLOW_ROT 4
 # EKF2
 param set-default EKF2_OF_CTRL 1
 param set-default EKF2_RNG_CTRL 1
-# Radar altimeter readings stay out of the height estimate: the optical flow sensor's range finder alone feeds it.
-param set-default EKF2_RNG_RADAR 0
+# Range finder order, DroneCAN node ids: the optical flow sensor's laser, then the radar altimeter.
+param set-default EKF2_RNG_ID1 124
+param set-default EKF2_RNG_ID2 32
 # Sensor positions, m, FRD from the propeller centre at the mount plane.
 param set-default EKF2_IMU_POS_X 0.0425
 param set-default EKF2_IMU_POS_Y 0.0001

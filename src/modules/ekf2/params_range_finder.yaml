@@ -98,8 +98,8 @@ parameters:
         short: Frozen range sample drop
         long: If enabled, a downward range finder that repeats its reading bit for
           bit for 10 new samples, or over 1 m of estimated height change, is fed with
-          signal quality 0 until its reading changes, and the mean of the range finders
-          in range leaves it out.
+          signal quality 0 until its reading changes, and the choice of range finder
+          passes it over.
       type: boolean
       default: 0
     EKF2_RNG_RADAR:
@@ -110,6 +110,34 @@ parameters:
           and logged.
       type: boolean
       default: 1
+    EKF2_RNG_ID1:
+      description:
+        short: First choice of range finder
+        long: DroneCAN node id of a downward range finder. The estimator uses the
+          first listed range finder with a usable reading and passes over one whose
+          readings it rejects. With an id in any of EKF2_RNG_ID1 to EKF2_RNG_ID3
+          a range finder that is not listed is never used. With all three at 0
+          the range finders are taken in instance order.
+      type: int32
+      default: 0
+      min: 0
+      max: 127
+    EKF2_RNG_ID2:
+      description:
+        short: Second choice of range finder
+        long: DroneCAN node id of a downward range finder. See EKF2_RNG_ID1.
+      type: int32
+      default: 0
+      min: 0
+      max: 127
+    EKF2_RNG_ID3:
+      description:
+        short: Third choice of range finder
+        long: DroneCAN node id of a downward range finder. See EKF2_RNG_ID1.
+      type: int32
+      default: 0
+      min: 0
+      max: 127
     EKF2_RNG_K_GATE:
       description:
         short: Gate size used for range finder kinematic consistency check
