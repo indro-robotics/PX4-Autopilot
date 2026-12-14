@@ -20,6 +20,54 @@ PX4 is highly portable, OS-independent and supports Linux, NuttX and MacOS out o
   * many more experimental types (Blimps, Boats, Submarines, High Altitude Balloons, Spacecraft, etc)
 * Releases: [Downloads](https://github.com/PX4/PX4-Autopilot/releases)
 
+## InDro Robotics Fork
+
+Branch `PX4-InDro` holds the airframes `3040_indro_x8` and `4027_indro_endurance` and the choice of range finder described here.
+
+### Choice of Range Finder
+
+EKF2 uses one downward range finder at a time. Three parameters set the order of choice as the DroneCAN node ids of the range finders; `0` leaves a place empty.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `EKF2_RNG_ID1` | 0 | Node id of the first choice |
+| `EKF2_RNG_ID2` | 0 | Node id of the second choice |
+| `EKF2_RNG_ID3` | 0 | Node id of the third choice |
+| `EKF2_RNG_RADAR` | 1 | `0` leaves every radar range finder out of the height estimate and of the optical flow distance |
+| `EKF2_RNG_FRZ_EN` | 0 | `1` gives signal quality 0 to a range finder that repeats its reading for 10 samples or over 1 m of height change |
+
+The airframe `4027_indro_endurance` sets `EKF2_RNG_ID1` to 124, the ARK Flow MR, and `EKF2_RNG_ID2` to 32, the Ainstein US-D1 radar altimeter.
+
+| Case | Behaviour |
+|---|---|
+| All three ids at `0` | Every downward range finder, in uORB instance order |
+| A node id in any of them | The listed range finders only, in the order of the three ids |
+| No sample from the range finder in use for 0.2 s | The next one takes over |
+| Signal quality 0, or a reading outside its limits | The next one with a usable reading takes over: at once when its readings have been usable for 1 s, otherwise 1 s after the last change at the earliest. With no other usable one, the one in use stays |
+| The estimator rejects its readings for 2 s without a break, counted from 1 s after it was chosen, and another listed one has a usable reading | That one takes over, and for 10 s this one is used only when no other has a usable reading |
+| A range finder earlier in the order returns | It takes its place again after 1 s of usable readings, and after its 10 s when the estimator rejected it |
+
+The uXRCE-DDS client publishes each range finder on the topic of its place, whichever one the estimator uses.
+
+| Topic | Range finder |
+|---|---|
+| `/fmu/out/distance_sensor` | `EKF2_RNG_ID1`; uORB instance 0 with no id set |
+| `/fmu/out/distance_sensor_1` | `EKF2_RNG_ID2`; uORB instance 1 with no id set |
+| `/fmu/out/distance_sensor_2` | `EKF2_RNG_ID3`; uORB instance 2 with no id set |
+| `/fmu/out/distance_sensor_3` | uORB instance 3 with no id set |
+
+- A range finder that is not listed is published on the first topic with a suffix that no id holds.
+- A topic with a suffix is created when a range finder first publishes on it.
+- A range finder that is not on DroneCAN has no node id and cannot be listed.
+
+| Subject | Place |
+|---|---|
+| Choice of range finder | `src/lib/range_select/RankedChoice.hpp`, called in `src/modules/ekf2/EKF2.cpp` |
+| Frozen reading | `src/lib/range_select/StuckCheck.hpp` |
+| Topic of each range finder | `src/lib/range_select/TopicSlots.hpp`, `src/modules/uxrce_dds_client/dds_topics.yaml` |
+| Parameters | `src/modules/ekf2/params_range_finder.yaml` |
+| Documentation | [Choice of Range Finder](docs/en/advanced_config/tuning_the_ecl_ekf.md#choice-of-range-finder), [DDS Topics YAML](docs/en/middleware/uxrce_dds.md#dds-topics-yaml) |
+
 ## Releases
 
 Release notes and supporting information for PX4 releases can be found on the [Developer Guide](https://docs.px4.io/main/en/releases/).
