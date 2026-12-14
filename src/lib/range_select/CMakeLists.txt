@@ -33,3 +33,4 @@
 
 px4_add_unit_gtest(SRC StuckCheckTest.cpp)
 px4_add_unit_gtest(SRC RankedChoiceTest.cpp)
+px4_add_unit_gtest(SRC TopicSlotsTest.cpp)

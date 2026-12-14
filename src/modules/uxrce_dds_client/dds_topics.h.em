@@ -25,6 +25,14 @@ import os
 #include <uORB/Publication.hpp>
 #include <uORB/PublicationMulti.hpp>
 #include <uORB/uORB.h>
+@[if range_finder_places]@
+#include <stddef.h>
+#include <string.h>
+#include <drivers/drv_hrt.h>
+#include <lib/drivers/device/Device.hpp>
+#include <lib/parameters/param.h>
+#include <lib/range_select/TopicSlots.hpp>
+@[end if]@
 @[for include in type_includes]@
 #include <uORB/ucdr/@(include).h>
 #include <uORB/topics/@(include).h>
@@ -68,6 +76,8 @@ struct SendSubscription {
 	UcdrSerializeMethod ucdr_serialize_method;
 	uint64_t publish_interval_ms;
 	uint8_t instance;
+	bool range_finder_rank;
+	hrt_abstime writer_tried;
 };
 @[for pub in publications]@
 @[    if pub['instance'] > 0]@
@@ -88,6 +98,8 @@ struct SendTopicsSubs {
 			  &ucdr_serialize_@(pub['simple_base_type']),
 			  static_cast<uint64_t>((@(pub.get('rate_limit', 0)) > 0) ? (1e3 / @(pub.get('rate_limit', 1e3))) : UXRCE_DEFAULT_POLL_INTERVAL_MS),
 			  @(pub['instance']),
+			  @('true' if pub['range_finder_rank'] else 'false'),
+			  0,
 			},
 @[    end for]@
 	};
@@ -95,6 +107,38 @@ struct SendTopicsSubs {
 	px4_pollfd_struct_t fds[@(len(publications))] {};
 
 	uint32_t num_payload_sent{};
+@[if range_finder_places]@
+
+	range_select::TopicSlots<@(range_finder_places)> range_finder_slots{};
+	int32_t range_finder_ids[range_select::kRankSlots] {};
+	hrt_abstime range_finder_ids_read{0};
+
+	int range_finder_slot(uint8_t instance, uint32_t sensor_device_id)
+	{
+		const hrt_abstime now = hrt_absolute_time();
+
+		if (range_finder_ids_read == 0 || now > range_finder_ids_read + 1000000) {
+			static const char *const names[range_select::kRankSlots] {"EKF2_RNG_ID1", "EKF2_RNG_ID2", "EKF2_RNG_ID3"};
+
+			for (int s = 0; s < range_select::kRankSlots; s++) {
+				const param_t handle = param_find(names[s]);
+				range_finder_ids[s] = 0;
+
+				if (handle != PARAM_INVALID) {
+					param_get(handle, &range_finder_ids[s]);
+				}
+			}
+
+			range_finder_ids_read = now;
+		}
+
+		device::Device::DeviceId device_id;
+		device_id.devid = sensor_device_id;
+		const uint8_t node = (device_id.devid_s.bus_type == device::Device::DeviceBusType_UAVCAN) ? device_id.devid_s.address : 0;
+
+		return range_finder_slots.slot(instance, node, range_finder_ids);
+	}
+@[end if]@
 
 	bool init(uxrSession *session, uxrStreamId reliable_out_stream_id, uxrStreamId reliable_in_stream_id, uxrStreamId best_effort_in_stream_id, uxrObjectId participant_id, const char *client_namespace);
 	void update(uxrSession *session, uxrStreamId reliable_out_stream_id, uxrStreamId best_effort_stream_id, uxrObjectId participant_id, const char *client_namespace);
@@ -110,6 +154,13 @@ bool SendTopicsSubs::init(uxrSession *session, uxrStreamId reliable_out_stream_i
 			orb_set_interval(fds[idx].fd, send_subscriptions[idx].publish_interval_ms);
 		}
 
+		// a numbered range finder topic is created with its first sample
+		if (send_subscriptions[idx].range_finder_rank && send_subscriptions[idx].instance > 0) {
+			send_subscriptions[idx].data_writer = uxr_object_id(0, UXR_INVALID_ID);
+			send_subscriptions[idx].writer_tried = 0;
+			continue;
+		}
+
 		if (!create_data_writer(session, reliable_out_stream_id, participant_id, static_cast<ORB_ID>(send_subscriptions[idx].orb_meta->o_id), send_subscriptions[idx].instance, client_namespace, send_subscriptions[idx].topic,
 								   send_subscriptions[idx].message_version,
 								   send_subscriptions[idx].dds_type_name, send_subscriptions[idx].data_writer)) {
@@ -123,6 +174,7 @@ void SendTopicsSubs::reset() {
 	num_payload_sent = 0;
 	for (unsigned idx = 0; idx < sizeof(send_subscriptions)/sizeof(send_subscriptions[0]); ++idx) {
 		send_subscriptions[idx].data_writer = uxr_object_id(0, UXR_INVALID_ID);
+		send_subscriptions[idx].writer_tried = 0;
 		orb_unsubscribe(fds[idx].fd);
 		fds[idx].fd = -1;
 	}
@@ -139,11 +191,39 @@ void SendTopicsSubs::update(uxrSession *session, uxrStreamId reliable_out_stream
 			// Topic updated, copy data and send
 			orb_copy(send_subscriptions[idx].orb_meta, fds[idx].fd, &topic_data);
 
-			if (send_subscriptions[idx].data_writer.id != UXR_INVALID_ID) {
+			// the entry whose topic carries this sample
+			unsigned out = idx;
+@[if range_finder_places]@
+
+			if (send_subscriptions[idx].range_finder_rank) {
+				uint32_t sensor_device_id;
+				memcpy(&sensor_device_id, topic_data + offsetof(distance_sensor_s, device_id), sizeof(sensor_device_id));
+				const int slot = range_finder_slot(send_subscriptions[idx].instance, sensor_device_id);
+
+				if (slot < 0) {
+					continue;
+				}
+
+				out = idx - send_subscriptions[idx].instance + slot;
+
+				// a failed creation waits out the session's 1 s status timeout, so it is tried once per 5 s
+				if (send_subscriptions[out].data_writer.id == UXR_INVALID_ID
+				    && (send_subscriptions[out].writer_tried == 0 || hrt_elapsed_time(&send_subscriptions[out].writer_tried) > 5000000)) {
+					send_subscriptions[out].writer_tried = hrt_absolute_time();
+					if (!create_data_writer(session, reliable_out_stream_id, participant_id, static_cast<ORB_ID>(send_subscriptions[out].orb_meta->o_id), send_subscriptions[out].instance, client_namespace, send_subscriptions[out].topic,
+							   send_subscriptions[out].message_version,
+							   send_subscriptions[out].dds_type_name, send_subscriptions[out].data_writer)) {
+						send_subscriptions[out].data_writer = uxr_object_id(0, UXR_INVALID_ID);
+					}
+				}
+			}
+@[end if]@
+
+			if (send_subscriptions[out].data_writer.id != UXR_INVALID_ID) {
 
 				ucdrBuffer ub;
 				uint32_t topic_size = send_subscriptions[idx].topic_size;
-				if (uxr_prepare_output_stream(session, best_effort_stream_id, send_subscriptions[idx].data_writer, &ub, topic_size) != UXR_INVALID_REQUEST_ID) {
+				if (uxr_prepare_output_stream(session, best_effort_stream_id, send_subscriptions[out].data_writer, &ub, topic_size) != UXR_INVALID_REQUEST_ID) {
 					send_subscriptions[idx].ucdr_serialize_method(&topic_data, ub, time_offset_us);
 					// TODO: fill up the MTU and then flush, which reduces the packet overhead
 					uxr_flash_output_streams(session);

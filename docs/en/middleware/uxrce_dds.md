@@ -534,6 +534,12 @@ Each (`topic`,`type`) pairs defines:
 4. The message type (`VehicleOdometry`, `VehicleStatus`, `OffboardControlMode`, etc.) and the ROS 2 package (`px4_msgs`) that is expected to provide the message definition.
 5. **(Optional)**: An additional `rate_limit` field (only for publication entries), which specifies the maximum rate (Hz) at which messages will be published on this topic by PX4 to ROS 2.
    If left unspecified, the maximum publication rate limit is set to 100 Hz.
+6. **(Optional)**: An additional `instances` field (only for publication entries), which publishes that number of [uORB instances](../middleware/uorb.md#multi-instance) of the topic.
+   Instance 0 is published on the topic and instance `n` on the topic with the suffix `_n`.
+   If left unspecified, instance 0 alone is published.
+7. **(Optional)**: An additional `range_finder_rank` field (only for a `DistanceSensor` publication entry with `instances`), which publishes the range finders in the order of [EKF2_RNG_ID1](../advanced_config/parameter_reference.md#EKF2_RNG_ID1) to [EKF2_RNG_ID3](../advanced_config/parameter_reference.md#EKF2_RNG_ID3).
+   The first choice is on the topic, the second on `_1` and the third on `_2`; a range finder that is not listed follows on the next topic with a suffix that no id holds, and is not published with no such topic left.
+   A topic with a suffix is created when a range finder first publishes on it.
 
 `subscriptions` and `subscriptions_multi` allow us to choose the uORB topic instance that ROS 2 topics are routed to: either a shared instance that may also be getting updates from internal PX4 uORB publishers, or a separate instance that is reserved for ROS2 publications, respectively.
 Without this mechanism all ROS 2 messages would be routed to the _same_ uORB topic instance (because ROS 2 does not have the concept of [multiple topic instances](../middleware/uorb.md#multi-instance)), and it would not be possible for PX4 subscribers to differentiate between streams from ROS 2 or PX4 publishers.

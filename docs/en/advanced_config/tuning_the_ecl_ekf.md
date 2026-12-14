@@ -416,6 +416,29 @@ To make the range finder the height reference when active, set: [EKF2_HGT_REF](.
 To enable the range finder fusion only when the drone is stationary (in order to benefit from a better altitude estimate during takeoff and landing) but not fuse the range finder the rest of the time, use the [conditional mode](#conditional-range-aiding) (1) of [EKF2_RNG_CTRL](../advanced_config/parameter_reference.md#EKF2_RNG_CTRL).
 :::
 
+#### Choice of Range Finder
+
+The EKF uses one downward range finder at a time.
+With several fitted, [EKF2_RNG_ID1](../advanced_config/parameter_reference.md#EKF2_RNG_ID1), [EKF2_RNG_ID2](../advanced_config/parameter_reference.md#EKF2_RNG_ID2) and [EKF2_RNG_ID3](../advanced_config/parameter_reference.md#EKF2_RNG_ID3) set the order of choice as the DroneCAN node ids of the range finders; `0` leaves a place empty.
+
+| Setting                 | Range finders used                                          |
+| ----------------------- | ----------------------------------------------------------- |
+| All three at `0`        | Every downward range finder, in uORB instance order         |
+| A node id in any of them | The listed range finders only, in the order of the three ids |
+
+The first range finder in the order feeds the filter. The next one takes over in these cases:
+
+| Condition on the range finder in use                               | Result                                                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| No sample for 0.2 s                                                | The next range finder takes over                                                                        |
+| Signal quality 0, or a reading outside its limits                  | The next range finder takes over at once after 1 s of usable readings, else 1 s after the last change   |
+| Innovations rejected for 2 s, counted from 1 s after it was chosen | The next range finder takes over and this one is left out for 10 s, if another one has a usable reading |
+
+A range finder that returns takes its place again after 1 s of usable readings.
+A range finder that is not on DroneCAN has no node id and cannot be listed.
+
+The uXRCE-DDS client publishes each listed range finder on the topic of its place, whichever one the EKF uses (see [DDS Topics YAML](../middleware/uxrce_dds.md#dds-topics-yaml)).
+
 #### Range Finder Obstruction Detection
 
 The EKF can detect whether the rangefinder path-to-ground is obstructed (perhaps by a payload) using a kinematic consistency check between the vertical velocity estimate and the numerical derivative of the range finder data.
