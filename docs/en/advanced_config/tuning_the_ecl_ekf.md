@@ -428,11 +428,11 @@ With several fitted, [EKF2_RNG_ID1](../advanced_config/parameter_reference.md#EK
 
 The first range finder in the order feeds the filter. The next one takes over in these cases:
 
-| Condition on the range finder in use                               | Result                                                                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| No sample for 0.2 s                                                | The next range finder takes over                                                                        |
-| Signal quality 0, or a reading outside its limits                  | The next range finder takes over at once after 1 s of usable readings, else 1 s after the last change   |
-| Innovations rejected for 2 s, counted from 1 s after it was chosen | The next range finder takes over and this one is left out for 10 s, if another one has a usable reading |
+| Condition on the range finder in use                               | Result                                                                                                                   |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| No sample for 0.2 s                                                | The next range finder takes over                                                                                         |
+| Signal quality 0, or a reading outside its limits                  | The next range finder takes over at once after 1 s of usable readings, else 1 s after the last change                    |
+| Innovations rejected for 2 s, counted from 1 s after it was chosen | If another one has a usable reading, it takes over and for 10 s this one is used only when no other has a usable reading |
 
 A range finder that returns takes its place again after 1 s of usable readings.
 A range finder that is not on DroneCAN has no node id and cannot be listed.
