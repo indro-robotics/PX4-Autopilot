@@ -17887,6 +17887,36 @@ Sets the number of standard deviations used by the innovation consistency test.
 | ------ | -------- | -------- | --------- | ------- | ---- |
 | &nbsp; | 1.0      |          |           | 5.0     | SD   |
 
+### EKF2_RNG_ID1 (`INT32`) {#EKF2_RNG_ID1}
+
+First choice of range finder.
+
+DroneCAN node id of a downward range finder. The estimator uses the first listed range finder with a usable reading and passes over one whose readings it rejects. With an id in any of EKF2_RNG_ID1 to EKF2_RNG_ID3 a range finder that is not listed is never used. With all three at 0 the range finders are taken in instance order. The uXRCE-DDS client publishes the range finder of EKF2_RNG_ID1 on /fmu/out/distance_sensor, that of EKF2_RNG_ID2 on /fmu/out/distance_sensor_1 and that of EKF2_RNG_ID3 on /fmu/out/distance_sensor_2, whichever one the estimator uses.
+
+| Reboot | minValue | maxValue | increment | default | unit |
+| ------ | -------- | -------- | --------- | ------- | ---- |
+| &nbsp; | 0        | 127      |           | 0       |      |
+
+### EKF2_RNG_ID2 (`INT32`) {#EKF2_RNG_ID2}
+
+Second choice of range finder.
+
+DroneCAN node id of a downward range finder. See EKF2_RNG_ID1.
+
+| Reboot | minValue | maxValue | increment | default | unit |
+| ------ | -------- | -------- | --------- | ------- | ---- |
+| &nbsp; | 0        | 127      |           | 0       |      |
+
+### EKF2_RNG_ID3 (`INT32`) {#EKF2_RNG_ID3}
+
+Third choice of range finder.
+
+DroneCAN node id of a downward range finder. See EKF2_RNG_ID1.
+
+| Reboot | minValue | maxValue | increment | default | unit |
+| ------ | -------- | -------- | --------- | ------- | ---- |
+| &nbsp; | 0        | 127      |           | 0       |      |
+
 ### EKF2_RNG_K_GATE (`FLOAT`) {#EKF2_RNG_K_GATE}
 
 Gate size used for range finder kinematic consistency check.

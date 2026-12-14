@@ -33,6 +33,10 @@ Topic | Type| Rate Limit
 `/fmu/out/vehicle_gps_position` | [px4_msgs::msg::SensorGps](../msg_docs/SensorGps.md) | 50.0
 `/fmu/out/vehicle_local_position` | [px4_msgs::msg::VehicleLocalPosition](../msg_docs/VehicleLocalPosition.md) | 50.0
 `/fmu/out/vehicle_odometry` | [px4_msgs::msg::VehicleOdometry](../msg_docs/VehicleOdometry.md) |
+`/fmu/out/distance_sensor` | [px4_msgs::msg::DistanceSensor](../msg_docs/DistanceSensor.md) |
+`/fmu/out/distance_sensor_1` | [px4_msgs::msg::DistanceSensor](../msg_docs/DistanceSensor.md) |
+`/fmu/out/distance_sensor_2` | [px4_msgs::msg::DistanceSensor](../msg_docs/DistanceSensor.md) |
+`/fmu/out/distance_sensor_3` | [px4_msgs::msg::DistanceSensor](../msg_docs/DistanceSensor.md) |
 `/fmu/out/vehicle_status` | [px4_msgs::msg::VehicleStatus](../msg_docs/VehicleStatus.md) | 5.0
 `/fmu/out/airspeed_validated` | [px4_msgs::msg::AirspeedValidated](../msg_docs/AirspeedValidated.md) | 50.0
 `/fmu/out/vtol_vehicle_status` | [px4_msgs::msg::VtolVehicleStatus](../msg_docs/VtolVehicleStatus.md) |

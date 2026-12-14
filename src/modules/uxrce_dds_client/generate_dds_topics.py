@@ -109,15 +109,23 @@ publications = []
 if pubs_not_empty:
     for p in msg_map['publications']:
         process_message_type(p)
-        # instances: N publishes uORB instances 0 to N-1, instance n > 0 on <topic>_<n>
+        # instances: N publishes uORB instances 0 to N-1 on <topic> and <topic>_1 to <topic>_<N-1>
+        # range_finder_rank: the place among those topics follows EKF2_RNG_ID1 to EKF2_RNG_ID3
+        if p.get('range_finder_rank') and p['simple_base_type'] != 'distance_sensor':
+            raise SystemExit(f"{p['topic']}: range_finder_rank needs px4_msgs::msg::DistanceSensor")
+        if p.get('range_finder_rank') and p.get('instances', 1) < 3:
+            raise SystemExit(f"{p['topic']}: range_finder_rank needs instances of 3 or more")
         for instance in range(p.get('instances', 1)):
             pub = dict(p)
             pub['instance'] = instance
+            pub['instances'] = p.get('instances', 1)
+            pub['range_finder_rank'] = bool(p.get('range_finder_rank'))
             if instance > 0:
                 pub['topic'] = f"{p['topic']}_{instance}"
             publications.append(pub)
 
 merged_em_globals['publications'] = publications
+merged_em_globals['range_finder_places'] = max([p['instances'] for p in publications if p['range_finder_rank']], default=0)
 
 subs_not_empty = msg_map['subscriptions'] is not None
 if subs_not_empty:
