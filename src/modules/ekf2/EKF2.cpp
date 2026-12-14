@@ -2552,58 +2552,77 @@ void EKF2::UpdateRangeSample(ekf2_timestamps_s &ekf2_timestamps)
 		return;
 	}
 
-	// a sensor silent for 0.1 s drops out of the mean, so one sensor alone still feeds the filter
-	const hrt_abstime timestamp_stale = math::max(ekf2_timestamps.timestamp, 100_ms) - 100_ms;
+	static constexpr int kSensors = decltype(_distance_sensor_subs)::size();
 
-	distance_sensor_s newest{};
-	distance_sensor_s good{};
-	float sum = 0.f;
-	uint64_t time_sum = 0;
-	int n = 0;
+	// 0.1 s would drop a 10 Hz sensor between its samples
+	const hrt_abstime max_age = estimator::sensor::RNG_MAX_INTERVAL;
+	const hrt_abstime timestamp_stale = math::max(ekf2_timestamps.timestamp, max_age) - max_age;
 
-	for (unsigned i = 0; i < _distance_sensor_subs.size(); i++) {
-		distance_sensor_s distance_sensor;
+	distance_sensor_s sensors[kSensors] {};
+	range_select::Candidate candidates[kSensors] {};
+
+	for (int i = 0; i < kSensors; i++) {
+		distance_sensor_s &distance_sensor = sensors[i];
 
 		if (_distance_sensor_subs[i].copy(&distance_sensor)
 		    && (distance_sensor.timestamp > timestamp_stale)
 		    && (distance_sensor.orientation == distance_sensor_s::ROTATION_DOWNWARD_FACING)
 		    && (_param_ekf2_rng_radar.get() || (distance_sensor.type != distance_sensor_s::MAV_DISTANCE_SENSOR_RADAR))) {
 
-			// a frozen reading averaged with a live one holds the height above ground through the flare
 			if (_param_ekf2_rng_frz_en.get()
 			    && !_range_stuck[i].live(distance_sensor.current_distance, -_ekf.getPosition()(2), distance_sensor.timestamp)) {
 				distance_sensor.signal_quality = 0;
 			}
 
-			if (distance_sensor.timestamp > newest.timestamp) {
-				newest = distance_sensor;
-			}
+			device::Device::DeviceId device_id;
+			device_id.devid = distance_sensor.device_id;
 
-			if ((distance_sensor.signal_quality != 0)
-			    && (distance_sensor.current_distance >= distance_sensor.min_distance)
-			    && (distance_sensor.current_distance <= distance_sensor.max_distance)) {
-
-				sum += distance_sensor.current_distance;
-				time_sum += distance_sensor.timestamp;
-				n++;
-
-				if (distance_sensor.timestamp > good.timestamp) {
-					good = distance_sensor;
-				}
-			}
+			candidates[i].eligible = true;
+			candidates[i].usable = (distance_sensor.signal_quality != 0)
+					       && (distance_sensor.current_distance >= distance_sensor.min_distance)
+					       && (distance_sensor.current_distance <= distance_sensor.max_distance);
+			candidates[i].node = (device_id.devid_s.bus_type == device::Device::DeviceBusType_UAVCAN)
+					     ? device_id.devid_s.address : 0;
 		}
 	}
 
-	if (newest.timestamp == 0) {
+	const int32_t ids[range_select::kRankSlots] {
+		_param_ekf2_rng_id1.get(), _param_ekf2_rng_id2.get(), _param_ekf2_rng_id3.get()
+	};
+
+	// a verdict older than 1 s is not on the samples fed now
+	const auto &aid_src = _ekf.aid_src_rng_hgt();
+	const bool refused = (ekf2_timestamps.timestamp < aid_src.timestamp_sample + 1_s) && aid_src.innovation_rejected;
+
+	const int previous = _range_choice.selected;
+	const int selected = _range_choice.choose(candidates, ids, refused, ekf2_timestamps.timestamp);
+
+	if (selected < 0) {
+		// a range finder that is not listed does not reach the filter as the optical flow distance either
+		for (int i = 0; i < kSensors; i++) {
+			if (candidates[i].eligible) {
+				_last_range_sensor_update = ekf2_timestamps.timestamp;
+			}
+		}
+
 		return;
 	}
 
-	// with no reading in range the newest sample goes through unchanged and the filter rejects it
-	const distance_sensor_s &used = (n > 0) ? good : newest;
+	const distance_sensor_s &used = sensors[selected];
+
+	if (selected != previous) {
+		PX4_INFO("%d - distance_sensor:%d selected, node %d", _instance, selected, candidates[selected].node);
+
+	} else if (used.timestamp == _range_sample_fed) {
+		// the update came from a sensor not in use
+		return;
+	}
+
+	_range_sample_fed = used.timestamp;
 
 	estimator::sensor::rangeSample range_sample {
-		.time_us = (n > 0) ? time_sum / n : used.timestamp,
-		.rng = (n > 0) ? sum / n : used.current_distance,
+		.time_us = used.timestamp,
+		.rng = used.current_distance,
 		.quality = used.signal_quality,
 	};
 	_ekf.setRangeData(range_sample);
