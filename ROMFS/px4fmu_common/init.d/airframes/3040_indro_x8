@@ -187,8 +187,8 @@ param set-default FW_LND_FL_PMAX 5
 param set-default FW_LND_FL_PMIN 5
 # Thrust ramps to idle and the flare pitch reaches 5 deg within 0.1 s of the flare start.
 param set-default FW_LND_FL_TIME 0.1
-# Flare from 1.0 m: a small flare that arrests the sink and does not hold the wing off.
-param set-default FW_LND_FLALT 1.0
+# Flare from 0.75 m: a higher flare holds the wing off in ground effect.
+param set-default FW_LND_FLALT 0.75
 param set-default FW_LND_THRTC_SC 0.2
 # The pitot reads wind on the parked wing.
 param set-default LNDFW_AIRSPD_MAX 8.0
