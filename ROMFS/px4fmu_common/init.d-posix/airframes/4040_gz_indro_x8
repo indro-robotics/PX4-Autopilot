@@ -14,7 +14,7 @@ x8_sim_refuse() {
 [ "$px4_instance" = 1 ] || x8_sim_refuse "px4 instance $px4_instance, expected 1"
 [ "$PX4_UXRCE_DDS_PORT" = 14609 ] || x8_sim_refuse "PX4_UXRCE_DDS_PORT ${PX4_UXRCE_DDS_PORT:-unset}, expected 14609"
 x8_sim_mavlink=$(IFS=:; for d in $PATH; do [ -f "${d:-.}/px4-rc.mavlink" ] && echo "${d:-.}/px4-rc.mavlink" && break; done)
-# The file rcS sources holds printable ASCII and tab alone, and each line is blank, a comment or one sim link in the session's option order; the stock file fails this.
+# rcS sources px4-rc.mavlink: only sim links, blank lines and ASCII comments pass; the stock file fails.
 x8_sim_link='mavlink start( -x)? -u 1460[0-9] -o 1460[0-9]( -r [0-9]+)?( -f)?( -m [a-z]+)?'
 [ $(LC_ALL=C tr -d ' -~\t\n' < "$x8_sim_mavlink" | wc -c) -eq 0 ] \
 	&& LC_ALL=C grep -Eq "^$x8_sim_link\$" "$x8_sim_mavlink" \
@@ -33,7 +33,7 @@ param set-default SENS_BOARD_ROT 0
 # The model carries no Gazebo magnetometer: its frame is mirrored, so the field comes from ground truth and the world magnetic model.
 param set-default SENS_EN_MAGSIM 1
 
-# Elevon angles in degrees, positive trailing edge up: 35 each way, the mean of the aircraft's 37 up and 33 down, about a neutral of 7.3 trailing edge down, the wing's trim at 18 m/s; the model's joint limits stop the elevon at its effective travel.
+# Elevon angles in degrees, positive trailing edge up: equal travel about the 18 m/s trim neutral.
 param set-default SIM_GZ_SV_FUNC1 201
 param set-default SIM_GZ_SV_FUNC2 202
 param set-default SIM_GZ_SV_MAXA1 27.7
@@ -47,12 +47,12 @@ param set-default SIM_GZ_EC_MAX1 1006
 param set-default SIM_GZ_EC_MIN1 0
 # Rotor speed near linear in throttle: level flight at 17.7 m/s takes throttle 0.46.
 param set-default THR_MDL_FAC 0.03
-# Stick thrust in Stabilized falls to zero at 27 m/s, 97 km/h: full stick in level flight holds about 25 m/s.
+# Stick thrust in Stabilized falls to zero at this airspeed: full stick in level flight holds about 25 m/s.
 param set-default FW_MAN_ASPD_MAX 27.0
-# The bridge reports a stopped rotor as an unarmed ESC, which disarms the launcher wait; the aircraft's PWM ESC reports nothing.
+# A simulated stopped rotor reports an unarmed ESC: the ESC check disarms the wing in the launcher wait.
 param set-default FD_ESCS_EN 0
 
-# Battery power model from the first flight.
+# Battery power model.
 param set-default SIM_BAT_PWR_EN 1
 # Idle rail power, watts.
 param set-default SIM_BAT_P_IDLE 28

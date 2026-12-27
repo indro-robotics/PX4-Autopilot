@@ -22,7 +22,7 @@ param set-default CA_SV_CS1_TRQ_R 0.5
 param set-default CA_SV_CS1_TYPE 6
 
 # COMMS
-# No Ethernet MAVLink: the ground station reaches the vehicle over TELEM1 and through mavlink-router on the companion.
+# No Ethernet MAVLink: the ground station link is TELEM1.
 param set-default MAV_2_CONFIG 0
 param set-default MAV_0_FLOW_CTRL 0
 param set-default MAV_0_RATE 0
@@ -41,7 +41,7 @@ param set-default SYS_HAS_NUM_DIST 1
 
 # UAVCAN
 param set-default UAVCAN_ENABLE 2
-# A lidar reading above 30 m is left out of the height estimate; the approach orbit flies inside this range.
+# Lidar range limit of the height estimate; the approach orbit flies inside it.
 param set-default UAVCAN_RNG_MAX 30.0
 param set-default UAVCAN_RNG_MIN 0.08
 param set-default UAVCAN_SUB_DPRES 1
@@ -50,7 +50,7 @@ param set-default UAVCAN_SUB_RNG 1
 param set-default UAVCAN_SUB_BARO 1
 
 # EKF2
-# Range data counts again 0.2 s after a bad sample: the flare height comes from it.
+# Short wait before range data counts again: the flare height comes from the lidar.
 param set-default EKF2_RNG_QLTY_T 0.2
 # A lidar that repeats its reading is left out of the height above ground.
 param set-default EKF2_RNG_FRZ_EN 1
@@ -65,7 +65,7 @@ param set-default COM_FAIL_ACT_T 0
 param set-default COM_LOW_BAT_ACT 3
 # A motor failure flag starts a Land: the wing circles down to a landing where it is.
 param set-default COM_ACT_FAIL_ACT 2
-# A position error estimate above 10 m starts the Return, about 30 s after a GPS loss.
+# Position error threshold of the Return, reached about 30 s after a GPS loss.
 param set-default COM_POS_LOW_EPH 10
 param set-default COM_PREARM_MODE 2
 param set-default COM_RC_IN_MODE 0
@@ -79,15 +79,15 @@ param set-default GF_MAX_VER_DIST 60
 # No action at a ground station link loss.
 param set-default NAV_DLL_ACT 0
 param set-default NAV_RCL_ACT 2
-# A wind estimate above 6 m/s raises a warning.
+# Wind warning threshold.
 param set-default COM_WIND_WARN 6
 
 # NAV
-# Takeoff holds at 45 m and Return at 30 m; the fence sits at 60 m.
+# Takeoff altitude, below the GF_MAX_VER_DIST fence.
 param set-default MIS_TAKEOFF_ALT 45
 # Arming is refused on a mission without a landing.
 param set-default MIS_TKO_LAND_REQ 2
-# The approach orbit exits within 2 m of its height, so the final starts on the glide slope.
+# Tight altitude acceptance of the approach orbit: the final starts on the glide slope.
 param set-default NAV_FW_ALTL_RAD 2
 param set-default NAV_LOITER_RAD 60
 param set-default RTL_DESCEND_ALT 30
@@ -122,21 +122,21 @@ param set-default FW_AIRSPD_MAX 23.0
 param set-default FW_AIRSPD_MIN 14.0
 param set-default FW_AIRSPD_STALL 9.5
 param set-default FW_AIRSPD_TRIM 18.0
-# Level throttle at 18 m/s.
+# Level throttle at FW_AIRSPD_TRIM.
 param set-default FW_THR_TRIM 0.45
 param set-default FW_P_LIM_MAX 30.0
-# Stock wings at 3.78 kg, 18 % over the airframe limit: pull-ups held near 2 g.
+# Pull-ups held near 2 g: the gross weight exceeds the airframe limit.
 param set-default FW_P_RMAX_NEG 30.0
 param set-default FW_P_RMAX_POS 30.0
 param set-default FW_R_LIM 50.0
-# Wings held level below 3.5 m: the roll-out from an orbit bank takes that height at landing sink.
+# Wings-level height: the roll-out from an orbit bank takes this height at landing sink.
 param set-default FW_WING_HEIGHT 3.5
-# Climb rate the takeoff commands: the estimated motor climbs faster at any higher value.
+# Climb rate the takeoff commands.
 param set-default FW_T_CLMB_MAX 3.0
-# Climb rate of a Hold, a Return, a go-around and full pitch stick: at 2.0 a banked climb reaches full throttle.
+# Climb rate of a Hold, a Return, a go-around and full pitch stick; a banked climb stays below full throttle.
 param set-default FW_T_CLMB_R_SP 1.5
 param set-default FW_T_HRATE_FF 0.7
-# Throttle added in a turn: at 15 the approach orbit holds an airspeed entered above 23 m/s.
+# Throttle added in a turn: a higher gain keeps an approach orbit entered above FW_AIRSPD_MAX from slowing.
 param set-default FW_T_RLL2THR 5
 param set-default FW_T_SINK_MAX 3.0
 param set-default FW_T_SPDWEIGHT 0.5
@@ -146,7 +146,7 @@ param set-default WEIGHT_BASE 3.78
 param set-default WEIGHT_GROSS 3.78
 
 # RATE CONTROL
-# Rate gains from the autotune of the simulated wing at the aircraft's elevon throw and centre of gravity; FW_PR_I, FW_P_TC and FW_R_TC keep the tune's start values, which tracked pitch rate better than its FW_PR_I. The aircraft's autotune replaces them.
+# Rate gains for the aircraft's elevon throw and centre of gravity.
 param set-default FW_PR_FF 0.1868
 param set-default FW_PR_I 0.571
 param set-default FW_PR_P 0.1872
@@ -164,30 +164,30 @@ param set-default FW_LAUN_DETCN_ON 1
 param set-default FW_LAUN_MOT_DEL 0.5
 # Takeoff pitch flies FW_TKO_AIRSPD alone: a weak motor costs climb rate before airspeed.
 param set-default FW_TKO_SPDWT 2
-# Takeoff pitch floor at FW_TKO_PMIN_REL above 5 m: a motor that stops in the climb pitches down for FW_TKO_AIRSPD.
+# Takeoff pitch floor FW_TKO_PMIN_REL above this height: a motor that stops in the climb pitches down for FW_TKO_AIRSPD.
 param set-default FW_TKO_PMIN_ALT 5
-# At a 4 deg floor a motor cut in the climb glides at 10.6 m/s, 1.12 times FW_AIRSPD_STALL.
+# A motor cut in the climb glides at 1.12 times FW_AIRSPD_STALL.
 param set-default FW_TKO_PMIN_REL 4
 # Pusher stopped on the launcher and commanded to zero in the flare.
 param set-default FW_THR_IDLE 0.0
 
 # LAND
-# The landing configuration lowers the minimum airspeed to 0.82 of FW_AIRSPD_MIN, 11.5 m/s, under FW_LND_AIRSPD.
+# Landing configuration scales FW_AIRSPD_MIN below FW_LND_AIRSPD.
 param set-default FW_AIRSPD_FLP_SC 0.82
 # No abort for missing range finder data: the landing continues on the landing point altitude.
 param set-default FW_LND_ABORT 0
 # Final at 1.22 times FW_AIRSPD_STALL.
 param set-default FW_LND_AIRSPD 11.6
-# A 4.5 deg final sinks about 0.9 m/s in calm air; a mission with a steeper approach is rejected.
+# Final sinks about 0.9 m/s in calm air; a mission with a steeper approach is rejected.
 param set-default FW_LND_ANG 4.5
 param set-default FW_LND_EARLYCFG 1
-# Flare pitch ceiling equal to the floor: the flare holds a fixed 5 deg.
+# Flare pitch ceiling equal to the floor: a fixed flare pitch.
 param set-default FW_LND_FL_PMAX 5
-# Flare pitch floor 5 deg: the flare arrests the sink and the wing touches down above the stall.
+# Flare pitch floor: the flare arrests the sink and the wing touches down above the stall.
 param set-default FW_LND_FL_PMIN 5
-# Thrust ramps to idle and the flare pitch reaches 5 deg within 0.1 s of the flare start.
+# Thrust to idle and pitch to the flare setpoint at once at the flare start.
 param set-default FW_LND_FL_TIME 0.1
-# Flare from 0.8 m: the flare arrests the sink in about 0.7 m, so the wing touches down at a near-zero sink without ballooning.
+# Flare height: the flare arrests the sink in about 0.7 m, so the wing touches down at a near-zero sink without ballooning.
 param set-default FW_LND_FLALT 0.8
 param set-default FW_LND_THRTC_SC 0.2
 # The pitot reads wind on the parked wing.
